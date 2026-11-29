@@ -26,12 +26,17 @@ export const convertCircuitJsonToBpc = (
   const db = cju(circuitJson)
   const schComps = db.schematic_component!.list()
   let schLabels = db.schematic_net_label!.list()
-  if (opts.inferNetLabels) {
-    schLabels = schLabels.concat(generateImplicitNetLabels(circuitJson))
-  }
+  const inferredLabels = opts.inferNetLabels
+    ? generateImplicitNetLabels(circuitJson)
+    : []
+  schLabels = schLabels.concat(inferredLabels)
 
   const readableIdMap: Record<string, string | undefined> = opts.useReadableIds
-    ? getReadableIdMap(circuitJson)
+    ? getReadableIdMap(
+        inferredLabels.length > 0
+          ? [...circuitJson, ...inferredLabels]
+          : circuitJson,
+      )
     : {}
 
   const maybeMakeIdReadable = (id: string) => {
